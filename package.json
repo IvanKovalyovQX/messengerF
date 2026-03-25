@@ -1,0 +1,23 @@
+{
+  "name": "playwright_messenger2",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "npx playwright test",
+    "monitor": "npx tsx scripts/monitor.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "packageManager": "pnpm@10.32.1",
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "@types/node": "^25.5.0",
+    "tsx": "^4.21.0",
+    "typedoc": "^0.28.18"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0"
+  }
+}
