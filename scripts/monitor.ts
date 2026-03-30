@@ -12,7 +12,7 @@ async function startBridge() {
   let isFirstScan = true; // Prevents sending chat history on startup
 
   const TOTAL_DURATION = 12 * 60 * 60 * 1000;
-  const RESTART_INTERVAL = 10 * 60 * 1000; //3 * 60 * 60 * 1000;
+  const RESTART_INTERVAL = 3 * 60 * 60 * 1000; //3 * 60 * 60 * 1000;
   const startTime = Date.now();
 
   console.log("🚀 Starting Standalone Monitor (12 Hours)...");
@@ -62,10 +62,19 @@ async function startBridge() {
               const mainPattern = dataSet.mainTriggerArr
                 .map(escapeRegExp)
                 .join("|");
-              const secondPattern = dataSet.secondGroupArr
+              const firstCorpPattern = dataSet.firstCorpTriggerArr
                 .map(escapeRegExp)
                 .join("|");
-              const thirdPattern = dataSet.thirdGroupArr
+              const sevenCorpPattern = dataSet.sevenCorpTriggerArr
+                .map(escapeRegExp)
+                .join("|");
+              const nineCorpPattern = dataSet.nineCorpTriggerArr
+                .map(escapeRegExp)
+                .join("|");
+              const elevenCorpPattern = dataSet.elevenCorpTriggerArr
+                .map(escapeRegExp)
+                .join("|");
+              const nineteenCorpPattern = dataSet.nineteenCorpTriggerArr
                 .map(escapeRegExp)
                 .join("|");
 
@@ -74,29 +83,48 @@ async function startBridge() {
                 "iu",
               ).test(text);
 
-              const isSecondTrigger = new RegExp(
-                `(?<!\\p{L})(${secondPattern})(?!\\p{L})`,
+              const firstCorpTrigger = new RegExp(
+                `(?<!\\p{L})(${firstCorpPattern})(?!\\p{L})`,
                 "iu",
               ).test(text);
 
-              const isThirdTrigger = new RegExp(
-                `(?<!\\p{L})(${thirdPattern})(?!\\p{L})`,
+              const sevenCorpTrigger = new RegExp(
+                `(?<!\\p{L})(${sevenCorpPattern})(?!\\p{L})`,
+                "iu",
+              ).test(text);
+
+              const nineCorpTrigger = new RegExp(
+                `(?<!\\p{L})(${nineCorpPattern})(?!\\p{L})`,
+                "iu",
+              ).test(text);
+
+              const elevenCorpTrigger = new RegExp(
+                `(?<!\\p{L})(${elevenCorpPattern})(?!\\p{L})`,
+                "iu",
+              ).test(text);
+
+              const nineteenCorpTrigger = new RegExp(
+                `(?<!\\p{L})(${nineteenCorpPattern})(?!\\p{L})`,
                 "iu",
               ).test(text);
 
               // chanel sending and logging rules
               if (isMainTrigger) {
                 await logger.logDataJournal(text);
-                await app.whatsapp.sendMessage(dataSet.whatsupGroup1, text);
-                await app.whatsapp.sendMessage(dataSet.whatsupGroup2, text);
-              } else if (isSecondTrigger && isThirdTrigger) {
-                // Sends to both if both words are present
-                await app.whatsapp.sendMessage(dataSet.whatsupGroup1, text);
-                await app.whatsapp.sendMessage(dataSet.whatsupGroup2, text);
-              } else if (isSecondTrigger) {
-                await app.whatsapp.sendMessage(dataSet.whatsupGroup1, text);
-              } else if (isThirdTrigger) {
-                await app.whatsapp.sendMessage(dataSet.whatsupGroup2, text);
+              }
+              else {
+
+                const recipients = [
+                  firstCorpTrigger ? dataSet.whatsappFirstCorp : null,
+                  sevenCorpTrigger ? dataSet.whatsappSevenCorp : null,
+                  nineCorpTrigger ? dataSet.whatsappNineCorp : null,
+                  elevenCorpTrigger ? dataSet.whatsappElevenCorp : null,
+                  nineteenCorpTrigger ? dataSet.whatsappNineteenCorp : null,
+                ].filter((r): r is string => Boolean(r));
+
+                for (const recipient of recipients) {
+                  await app.whatsapp.sendMessage(recipient, text);
+                }
               }
 
               processedIds.add(msg.id);

@@ -1,6 +1,5 @@
 export const dataSet = {
   mainTriggerArr: [
-    "Alpha",
     "Молния",
     "Молния 2",
     "Молния2",
@@ -11,9 +10,15 @@ export const dataSet = {
     "Молния 2(Н)",
     "Молния 2 (Н)",
   ],
-  secondGroupArr: ["Day", "Sun"],
-  thirdGroupArr: ["Star", "Echo"],
-  telegramGroup: "Family",
-  whatsupGroup1: "Family 1",
-  whatsupGroup2: "Family 2",
+  firstCorpTriggerArr: ["Day", "Sun"],
+  sevenCorpTriggerArr: ["Star", "Echo"],
+  nineCorpTriggerArr: ["Star", "Echo"],
+  elevenCorpTriggerArr: ["Star", "Echo"],
+  nineteenCorpTriggerArr: ["Star", "Echo"],
+  telegramGroup: "Красивий",
+  whatsappFirstCorp: "Кінотеатр 1 корпус",
+  whatsappSevenCorp: "Кінотеатр 7 корпус",
+  whatsappNineCorp: "Кінотеатр 9 корпус",
+  whatsappElevenCorp: "Кінотеатр 11 корпус",
+  whatsappNineteenCorp: "Кінотеатр 19 корпус",
 };
