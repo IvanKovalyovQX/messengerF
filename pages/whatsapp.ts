@@ -2,16 +2,15 @@ import { expect } from "@playwright/test";
 import { AppComponent } from "./appComponent";
 
 export class Whatsapp extends AppComponent {
-  private readonly chatBtnlocator = this.page.getByLabel("Chats");
-  private readonly searchBoxLocator = this.page.locator(
-    '[aria-label="Search or start a new chat"]',
-  );
+  private readonly chatBtnlocator = this.page.getByRole('button', { name: 'Бесіди', exact: true })
+  private readonly searchBoxLocator = this.page.getByRole('textbox', { name: 'Шукати бесіду або розпочати нову' })
   private readonly chatInputLocator = this.page
     .locator('footer div[contenteditable="true"]')
     .last();
 
   async waitForLogin() {
     await this.page.goto("https://web.whatsapp.com/");
+
     while (!(await this.chatBtnlocator.isVisible())) {
       console.log("Waiting for WhatsApp login...");
       await new Promise((r) => setTimeout(r, 5000));
@@ -36,9 +35,10 @@ export class Whatsapp extends AppComponent {
   async sendMessage(channelName: string, message: string) {
     try {
       // 1. Use the search box to find the contact/group
+      console.log('Selecting whatsapp chat')
       await this.searchBoxLocator.waitFor({ state: "visible" });
       await this.searchBoxLocator.click();
-      await this.searchBoxLocator.fill(""); // Clear
+      await this.searchBoxLocator.fill(""); 
       await this.searchBoxLocator.fill(channelName);
       console.log("Whatsapp chanels displayed in search ");
 

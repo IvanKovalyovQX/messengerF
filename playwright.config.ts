@@ -11,9 +11,8 @@ export default defineConfig({
   reporter: "html",
 
   use: {
-    headless: false,
-    trace: "on-first-retry",
-    // This folder will store your WhatsApp/Telegram login data
+    headless: true,
+    trace: "on-first-retry",  
     launchOptions: {
       args: ["--no-sandbox"],
     },

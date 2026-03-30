@@ -3,16 +3,16 @@ import { chromium } from "@playwright/test";
 import { App } from "../pages/app";
 import { ExcelLogger } from "../utils/excel.logger";
 import path from "path";
-import { escapeRegExp } from "../utils/escapeRegExp";
+import { findTriggerInText } from "../utils/escapeRegExp";
 
 async function startBridge() {
   const userDataDir = path.join(process.cwd(), ".browser-session");
   const logger = new ExcelLogger();
   const processedIds = new Set<string>();
-  let isFirstScan = true; // Prevents sending chat history on startup
+  let isFirstScan = true;
 
   const TOTAL_DURATION = 12 * 60 * 60 * 1000;
-  const RESTART_INTERVAL = 3 * 60 * 60 * 1000; //3 * 60 * 60 * 1000;
+  const RESTART_INTERVAL = 3 * 60 * 60 * 1000;
   const startTime = Date.now();
 
   console.log("🚀 Starting Standalone Monitor (12 Hours)...");
@@ -46,84 +46,82 @@ async function startBridge() {
         const messages = await app.telegram.getNewMessages();
 
         if (isFirstScan) {
-          // Bookmark existing messages so they aren't processed
           messages.forEach((msg) => processedIds.add(msg.id));
-          console.log(
-            `✅ System Primed: Ignored ${messages.length} existing messages.`,
-          );
+          console.log(`✅ System Primed: Ignored ${messages.length} messages.`);
           isFirstScan = false;
         } else {
           for (const msg of messages) {
             if (processedIds.has(msg.id)) continue;
 
-            const text = msg.text;
+            // Normalize text: replace non-breaking spaces and fix whitespace
+            const cleanText = (msg.text || "")
+              .split("\n")
+              .map((line) =>
+                line
+                  .replace(/\u00A0/g, " ")
+                  .replace(/[ \t]+/g, " ")
+                  .trim(),
+              )
+              .filter((line) => line.length > 0)
+              .join("\n");
+
             try {
-              // regExp raterns
-              const mainPattern = dataSet.mainTriggerArr
-                .map(escapeRegExp)
-                .join("|");
-              const firstCorpPattern = dataSet.firstCorpTriggerArr
-                .map(escapeRegExp)
-                .join("|");
-              const sevenCorpPattern = dataSet.sevenCorpTriggerArr
-                .map(escapeRegExp)
-                .join("|");
-              const nineCorpPattern = dataSet.nineCorpTriggerArr
-                .map(escapeRegExp)
-                .join("|");
-              const elevenCorpPattern = dataSet.elevenCorpTriggerArr
-                .map(escapeRegExp)
-                .join("|");
-              const nineteenCorpPattern = dataSet.nineteenCorpTriggerArr
-                .map(escapeRegExp)
-                .join("|");
+              const mainMatch = findTriggerInText(
+                [...dataSet.mainTriggerArr],
+                cleanText,
+              );
+              const isMainTrigger = Boolean(mainMatch);
 
-              const isMainTrigger = new RegExp(
-                `(?<!\\p{L})(${mainPattern})(?!\\p{L})`,
-                "iu",
-              ).test(text);
+              const firstMatch = findTriggerInText(
+                dataSet.firstCorpTriggerArr,
+                cleanText,
+              );
+              const sevenMatch = findTriggerInText(
+                dataSet.sevenCorpTriggerArr,
+                cleanText,
+              );
+              const nineMatch = findTriggerInText(
+                dataSet.nineCorpTriggerArr,
+                cleanText,
+              );
+              const elevenMatch = findTriggerInText(
+                dataSet.elevenCorpTriggerArr,
+                cleanText,
+              );
+              const nineteenMatch = findTriggerInText(
+                dataSet.nineteenCorpTriggerArr,
+                cleanText,
+              );
 
-              const firstCorpTrigger = new RegExp(
-                `(?<!\\p{L})(${firstCorpPattern})(?!\\p{L})`,
-                "iu",
-              ).test(text);
-
-              const sevenCorpTrigger = new RegExp(
-                `(?<!\\p{L})(${sevenCorpPattern})(?!\\p{L})`,
-                "iu",
-              ).test(text);
-
-              const nineCorpTrigger = new RegExp(
-                `(?<!\\p{L})(${nineCorpPattern})(?!\\p{L})`,
-                "iu",
-              ).test(text);
-
-              const elevenCorpTrigger = new RegExp(
-                `(?<!\\p{L})(${elevenCorpPattern})(?!\\p{L})`,
-                "iu",
-              ).test(text);
-
-              const nineteenCorpTrigger = new RegExp(
-                `(?<!\\p{L})(${nineteenCorpPattern})(?!\\p{L})`,
-                "iu",
-              ).test(text);
-
-              // chanel sending and logging rules
               if (isMainTrigger) {
-                await logger.logDataJournal(text);
+                console.log(`📌 Journal: matched (${mainMatch}). id=${msg.id}`);
+                await logger.parseAndLogExcel(cleanText);
+                await logger.parseAndLogExcel(cleanText);
               }
-              else {
 
-                const recipients = [
-                  firstCorpTrigger ? dataSet.whatsappFirstCorp : null,
-                  sevenCorpTrigger ? dataSet.whatsappSevenCorp : null,
-                  nineCorpTrigger ? dataSet.whatsappNineCorp : null,
-                  elevenCorpTrigger ? dataSet.whatsappElevenCorp : null,
-                  nineteenCorpTrigger ? dataSet.whatsappNineteenCorp : null,
-                ].filter((r): r is string => Boolean(r));
+              const recipients = [
+                firstMatch ? dataSet.whatsappFirstCorp : null,
+                sevenMatch ? dataSet.whatsappSevenCorp : null,
+                nineMatch ? dataSet.whatsappNineCorp : null,
+                elevenMatch ? dataSet.whatsappElevenCorp : null,
+                nineteenMatch ? dataSet.whatsappNineteenCorp : null,
+              ].filter((r): r is string => Boolean(r));
 
-                for (const recipient of recipients) {
-                  await app.whatsapp.sendMessage(recipient, text);
+              const uniqueRecipients = [...new Set(recipients)];
+
+              console.log(
+                `🎯 Triggers: id=${msg.id} main=${isMainTrigger} first=${Boolean(firstMatch)}(${firstMatch}) seven=${Boolean(sevenMatch)}(${sevenMatch}) recipients=${uniqueRecipients.length}`,
+              );
+
+              for (const recipient of uniqueRecipients) {
+                try {
+                  await app.whatsapp.sendMessage(recipient, cleanText);
+                  console.log(`✅ WhatsApp: done -> ${recipient}`);
+                } catch (sendErr) {
+                  console.error(
+                    `❌ Send Error to ${recipient}:`,
+                    sendErr.message,
+                  );
                 }
               }
 

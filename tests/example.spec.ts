@@ -46,7 +46,7 @@ test("12-Hour Bridge with 3-Hour Restarts", async () => {
           if (isAlpha) {
             await app.whatsapp.sendMessage("Family", text);
             await app.whatsapp.sendMessage("Family 2", text);
-            await logger.logDataJournal(text);
+            await logger.parseAndLogExcel(text);
           } else {
             if (isDaySun) await app.whatsapp.sendMessage("Family", text);
             if (isStarEcho) await app.whatsapp.sendMessage("Family 2", text);
