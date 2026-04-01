@@ -2,16 +2,18 @@ import { dataSet } from "./../utils/triggers";
 import { chromium } from "@playwright/test";
 import { App } from "../pages/app";
 import { ExcelLogger } from "../utils/excel.logger";
+import { CSVLogger } from "../utils/csv.logger";
 import path from "path";
 import { findTriggerInText } from "../utils/escapeRegExp";
 
 async function startBridge() {
   const userDataDir = path.join(process.cwd(), ".browser-session");
   const logger = new ExcelLogger();
+  const csvLogger = new CSVLogger();
   const processedIds = new Set<string>();
   let isFirstScan = true;
 
-  const TOTAL_DURATION = 12 * 60 * 60 * 1000;
+  const TOTAL_DURATION = 24 * 60 * 60 * 1000;
   const RESTART_INTERVAL = 3 * 60 * 60 * 1000;
   const startTime = Date.now();
 
@@ -96,7 +98,7 @@ async function startBridge() {
               if (isMainTrigger) {
                 console.log(`📌 Journal: matched (${mainMatch}). id=${msg.id}`);
                 await logger.parseAndLogExcel(cleanText);
-                await logger.parseAndLogExcel(cleanText);
+                await csvLogger.parseAndLogCSV(cleanText);
               }
 
               const recipients = [

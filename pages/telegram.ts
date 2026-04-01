@@ -45,7 +45,7 @@ export class Telegram extends AppComponent {
     const result: { id: string; text: string }[] = [];
     
     // Select the last 5 visible message containers
-    const start = Math.max(0, count - 5);
+    const start = Math.max(0, count - 8);
 
     for (let i = start; i < count; i++) {
       const bubble = this.messageBubbleLocator.nth(i);
